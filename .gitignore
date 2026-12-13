@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+.env
+data/raw/hotels.csv
+data/raw/itineraries.csv
+.vercel/
+.vercel/

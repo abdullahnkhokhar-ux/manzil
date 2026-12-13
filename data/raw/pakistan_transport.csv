@@ -1,0 +1,5 @@
+mode,from_city,to_city,price_pkr,date,source
+plane,Karachi,Islamabad,30000,2026-02,One-way fares of Rs28000 to Rs30000 reported by Express Tribune
+plane,Karachi,Lahore,20000,2026,Air Arabia listing range PKR 17200 to 24600 one way
+plane,Lahore,Dubai,72186,2026-11,PIA listed one-way fare reported by Pakistan Observer
+plane,Karachi,Dubai,58616,2026-11,flydubai listed one-way fare reported by Pakistan Observer

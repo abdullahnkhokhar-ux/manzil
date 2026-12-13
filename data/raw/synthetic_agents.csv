@@ -1,0 +1,101 @@
+agent,phone,city,country,synthetic
+Blue Meridian Travels,+00 555 0125,Islamabad,Pakistan,True
+Golden Path Travels,+00 555 0110,Islamabad,Pakistan,True
+Blue Meridian Travels,+00 555 0143,Lahore,Pakistan,True
+Nomad & Co Travels,+00 555 0112,Lahore,Pakistan,True
+Golden Path Travels,+00 555 0139,Karachi,Pakistan,True
+Blue Meridian Travels,+00 555 0122,Karachi,Pakistan,True
+Horizon Travels,+00 555 0142,Peshawar,Pakistan,True
+Golden Path Travels,+00 555 0195,Peshawar,Pakistan,True
+Crescent Travels,+00 555 0141,Quetta,Pakistan,True
+Silk Route Travels,+00 555 0161,Quetta,Pakistan,True
+Nomad & Co Travels,+00 555 0192,Multan,Pakistan,True
+Silk Route Travels,+00 555 0172,Multan,Pakistan,True
+Golden Path Travels,+00 555 0123,Faisalabad,Pakistan,True
+Nomad & Co Travels,+00 555 0169,Faisalabad,Pakistan,True
+Silk Route Travels,+00 555 0116,Abbottabad,Pakistan,True
+Wayfarer Travels,+00 555 0172,Abbottabad,Pakistan,True
+Golden Path Travels,+00 555 0165,Skardu,Pakistan,True
+Silk Route Travels,+00 555 0186,Skardu,Pakistan,True
+Wayfarer Travels,+00 555 0188,Gilgit,Pakistan,True
+Blue Meridian Travels,+00 555 0165,Gilgit,Pakistan,True
+Golden Path Travels,+00 555 0160,Hunza,Pakistan,True
+Crescent Travels,+00 555 0113,Hunza,Pakistan,True
+Crescent Travels,+00 555 0163,Murree,Pakistan,True
+Golden Path Travels,+00 555 0171,Murree,Pakistan,True
+Horizon Travels,+00 555 0178,Swat,Pakistan,True
+Blue Meridian Travels,+00 555 0174,Swat,Pakistan,True
+Skyline Travels,+00 555 0143,Dubai,United Arab Emirates,True
+Horizon Travels,+00 555 0124,Dubai,United Arab Emirates,True
+Silk Route Travels,+00 555 0199,Istanbul,Turkey,True
+Golden Path Travels,+00 555 0184,Istanbul,Turkey,True
+Silk Route Travels,+00 555 0163,London,United Kingdom,True
+Blue Meridian Travels,+00 555 0187,London,United Kingdom,True
+Golden Path Travels,+00 555 0169,Paris,France,True
+Skyline Travels,+00 555 0154,Paris,France,True
+Nomad & Co Travels,+00 555 0129,Rome,Italy,True
+Wayfarer Travels,+00 555 0174,Rome,Italy,True
+Skyline Travels,+00 555 0192,Madrid,Spain,True
+Blue Meridian Travels,+00 555 0123,Madrid,Spain,True
+Golden Path Travels,+00 555 0184,Berlin,Germany,True
+Nomad & Co Travels,+00 555 0135,Berlin,Germany,True
+Blue Meridian Travels,+00 555 0197,Amsterdam,Netherlands,True
+Silk Route Travels,+00 555 0154,Amsterdam,Netherlands,True
+Wayfarer Travels,+00 555 0112,Cairo,Egypt,True
+Silk Route Travels,+00 555 0163,Cairo,Egypt,True
+Blue Meridian Travels,+00 555 0172,Doha,Qatar,True
+Nomad & Co Travels,+00 555 0147,Doha,Qatar,True
+Horizon Travels,+00 555 0184,Riyadh,Saudi Arabia,True
+Crescent Travels,+00 555 0172,Riyadh,Saudi Arabia,True
+Silk Route Travels,+00 555 0121,Jeddah,Saudi Arabia,True
+Blue Meridian Travels,+00 555 0148,Jeddah,Saudi Arabia,True
+Silk Route Travels,+00 555 0112,Kuala Lumpur,Malaysia,True
+Nomad & Co Travels,+00 555 0178,Kuala Lumpur,Malaysia,True
+Golden Path Travels,+00 555 0115,Singapore,Singapore,True
+Blue Meridian Travels,+00 555 0139,Singapore,Singapore,True
+Wayfarer Travels,+00 555 0118,Bangkok,Thailand,True
+Silk Route Travels,+00 555 0160,Bangkok,Thailand,True
+Golden Path Travels,+00 555 0120,Tokyo,Japan,True
+Silk Route Travels,+00 555 0123,Tokyo,Japan,True
+Skyline Travels,+00 555 0195,Seoul,South Korea,True
+Blue Meridian Travels,+00 555 0164,Seoul,South Korea,True
+Blue Meridian Travels,+00 555 0134,Beijing,China,True
+Wayfarer Travels,+00 555 0139,Beijing,China,True
+Silk Route Travels,+00 555 0185,Delhi,India,True
+Crescent Travels,+00 555 0127,Delhi,India,True
+Nomad & Co Travels,+00 555 0149,Mumbai,India,True
+Crescent Travels,+00 555 0148,Mumbai,India,True
+Blue Meridian Travels,+00 555 0155,Dhaka,Bangladesh,True
+Wayfarer Travels,+00 555 0138,Dhaka,Bangladesh,True
+Crescent Travels,+00 555 0147,Colombo,Sri Lanka,True
+Golden Path Travels,+00 555 0184,Colombo,Sri Lanka,True
+Horizon Travels,+00 555 0130,Male,Maldives,True
+Crescent Travels,+00 555 0154,Male,Maldives,True
+Golden Path Travels,+00 555 0131,Sydney,Australia,True
+Silk Route Travels,+00 555 0131,Sydney,Australia,True
+Nomad & Co Travels,+00 555 0194,Auckland,New Zealand,True
+Skyline Travels,+00 555 0147,Auckland,New Zealand,True
+Crescent Travels,+00 555 0165,New York,United States,True
+Golden Path Travels,+00 555 0129,New York,United States,True
+Crescent Travels,+00 555 0193,Los Angeles,United States,True
+Blue Meridian Travels,+00 555 0143,Los Angeles,United States,True
+Silk Route Travels,+00 555 0167,Toronto,Canada,True
+Blue Meridian Travels,+00 555 0152,Toronto,Canada,True
+Wayfarer Travels,+00 555 0187,Mexico City,Mexico,True
+Blue Meridian Travels,+00 555 0189,Mexico City,Mexico,True
+Skyline Travels,+00 555 0142,Rio de Janeiro,Brazil,True
+Nomad & Co Travels,+00 555 0127,Rio de Janeiro,Brazil,True
+Crescent Travels,+00 555 0155,Buenos Aires,Argentina,True
+Wayfarer Travels,+00 555 0133,Buenos Aires,Argentina,True
+Nomad & Co Travels,+00 555 0122,Cape Town,South Africa,True
+Horizon Travels,+00 555 0194,Cape Town,South Africa,True
+Silk Route Travels,+00 555 0193,Nairobi,Kenya,True
+Blue Meridian Travels,+00 555 0175,Nairobi,Kenya,True
+Skyline Travels,+00 555 0124,Lagos,Nigeria,True
+Crescent Travels,+00 555 0191,Lagos,Nigeria,True
+Horizon Travels,+00 555 0171,Casablanca,Morocco,True
+Blue Meridian Travels,+00 555 0139,Casablanca,Morocco,True
+Blue Meridian Travels,+00 555 0128,Moscow,Russia,True
+Nomad & Co Travels,+00 555 0170,Moscow,Russia,True
+Skyline Travels,+00 555 0168,Baku,Azerbaijan,True
+Blue Meridian Travels,+00 555 0114,Baku,Azerbaijan,True
