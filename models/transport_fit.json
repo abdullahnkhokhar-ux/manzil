@@ -1,0 +1,46 @@
+{
+ "plane_dom": [
+  8000,
+  18
+ ],
+ "plane_intl": [
+  35000,
+  17,
+  12,
+  2000
+ ],
+ "train_per_km": 6,
+ "car_per_km": 30,
+ "rows_used": {
+  "dom": 2,
+  "intl": 2,
+  "train": 0
+ },
+ "mape": 0.12090635337205956,
+ "check": [
+  {
+   "mode": "plane",
+   "km": 1145,
+   "listed": 30000.0,
+   "fitted": 28615
+  },
+  {
+   "mode": "plane",
+   "km": 1035,
+   "listed": 20000.0,
+   "fitted": 26625
+  },
+  {
+   "mode": "plane",
+   "km": 1995,
+   "listed": 72186.0,
+   "fitted": 68912
+  },
+  {
+   "mode": "plane",
+   "km": 1179,
+   "listed": 58616.0,
+   "fitted": 55049
+  }
+ ]
+}

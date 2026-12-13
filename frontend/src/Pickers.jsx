@@ -13,17 +13,18 @@ export function Money({ v }) {
 }
 export function LocateCard({ geo, dests }) {
   const [edit, setEdit] = useState(false);
-  const pick = v => { const d = dests.find(x => `${x.name}, ${x.country}` === v); if (d) { geo.setMe(d); setEdit(false); } };
+  const cities = dests.filter(x => x.kind !== "area"), pick = v => { const d = cities.find(x => `${x.name}, ${x.country}` === v); if (d) { geo.setMe(d); setEdit(false); } };
   return <div className="stack">
     {geo.me && !edit && <div className="from"><MapPin size={16} color="#2EE6A8" /><span>You are in {geo.me.name}, {geo.me.country}</span><button className="link" onClick={() => setEdit(true)}>Change</button></div>}
+    {geo.me && !edit && geo.fix && (geo.fix.km > 25 || geo.fix.accuracyKm > 15) && <div className="warn"><LocateFixed size={16} />{geo.fix.accuracyKm > 15 ? `Your device gave only an approximate position (about ${Math.round(geo.fix.accuracyKm)} km). ` : ""}{geo.fix.km > 25 ? `The nearest city is ${geo.me.name}, ${Math.round(geo.fix.km)} km away. ` : ""}Press Change if this is not your city.</div>}
     {geo.status === "asking" && <div className="from"><LocateFixed size={16} />Finding your location. Please allow access.</div>}
     {geo.status === "denied" && !edit && <div className="warn">Location is blocked. Choose your city or allow location in your browser.</div>}
     {(edit || geo.status === "denied") && <><label className="field"><Search size={15} /><input list="locs" placeholder="Type your city" onChange={e => pick(e.target.value)} /></label>
-      <datalist id="locs">{dests.map((d, i) => <option key={i} value={`${d.name}, ${d.country}`} />)}</datalist>
+      <datalist id="locs">{cities.map((d, i) => <option key={i} value={`${d.name}, ${d.country}`} />)}</datalist>
       <button className="ghost" onClick={() => { setEdit(false); geo.ask(); }}><LocateFixed size={16} />Use GPS</button></>}
   </div>;
 }
-const ALIAS = { usa: "united states", us: "united states", america: "united states", uk: "united kingdom", uae: "united arab emirates" }, POP = ["Skardu", "Hunza", "Murree", "Lahore", "Karachi", "Dubai", "Istanbul", "London", "Paris", "Tokyo"];
+const ALIAS = { usa: "united states", us: "united states", america: "united states", uk: "united kingdom", uae: "united arab emirates" }, POP = ["Skardu", "Karimabad (Hunza)", "Murree", "Islamabad", "Naran", "Lahore", "Karachi", "Dubai", "Istanbul", "London", "Paris", "Tokyo"];
 export function DestPicker({ dests, me, value, onPick }) {
   const [q, setQ] = useState(""), t = q.trim().toLowerCase(), a = ALIAS[t] || t;
   const pool = dests.filter(d => d.name !== me?.name);

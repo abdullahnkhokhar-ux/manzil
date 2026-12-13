@@ -5,7 +5,7 @@ RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 def check():
     items, warnings = [], []
     for p in sorted(RAW.rglob("*")):
-        if p.name == ".gitkeep": continue
+        if p.name == ".gitkeep" or any(part.startswith(".") for part in p.relative_to(RAW).parts): continue
         if p.is_dir():
             warnings.append(f"Subfolder found: {p.relative_to(RAW)} - move its files into data/raw")
             continue

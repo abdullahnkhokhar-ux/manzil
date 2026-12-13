@@ -146,6 +146,74 @@ def _():
         silhouette=dict(kmeans=float(silhouette_score(Z, km.labels_)), em=float(silhouette_score(Z, el))),
         points=[dict(x=round(float(P2[i, 0]), 3), y=round(float(P2[i, 1]), 3), label=int(yi[i]), kmeans=int(km.labels_[i]), em=int(el[i])) for i in range(len(yi))])
 
+@safe("price factors")
+def _():
+    """What the bookings data can teach honestly: HOW a price changes (room type, month, booking lead, stay length), not the price LEVEL.
+    Portuguese euro prices are not Pakistani prices, so the level comes from your Pakistan hotel table in trip.py. Here we measure relative effects
+    with the tuned boosting model by changing one input at a time on real test rows and averaging the predicted price (partial dependence)."""
+    g, lg = best_g[3], best_g[2]; S = Xte.sample(n=min(3000, len(Xte)), random_state=3)
+    def level(**over):
+        Z = S.copy()
+        for k, v in over.items():
+            if k in Z.columns: Z[k] = v
+        return float(np.mean(predict(g, pre.transform(Z[CAT + NUM]), None, lg)))
+    share = df["reserved_room_type"].value_counts(normalize=True); letters = [l for l in share.index if share[l] >= .015]; ref = "A" if "A" in letters else letters[0]
+    lv = {l: level(reserved_room_type=l) / level(reserved_room_type=ref) for l in letters}
+    suite_l = max(lv, key=lv.get); mid = [l for l in lv if l not in (ref, suite_l)]
+    target = lv[suite_l] ** .5; deluxe_l = min(mid, key=lambda l: abs(lv[l] - target)) if mid else suite_l
+    rooms = {"standard": dict(letter=ref, factor=1.0), "deluxe": dict(letter=deluxe_l, factor=round(lv[deluxe_l], 3)), "suite": dict(letter=suite_l, factor=round(lv[suite_l], 3))}
+    mon = [level(arrival_date_month=m, arrival_date_week_number=round(i * 52 / 12 + 2)) for i, m in enumerate(MONTHS)]; mm = float(np.mean(mon)); mon = [round(v / mm, 3) for v in mon]
+    r30 = level(lead_time=30); lead = [[d, round(level(lead_time=d) / r30, 3)] for d in (0, 3, 7, 14, 30, 60, 90, 180, 300)]
+    n3 = level(nights=3); nights = [[n, round(level(nights=n) / n3, 3)] for n in (1, 2, 3, 4, 5, 7, 10, 14)]
+    hk = {h: round(level(hotel=h) / level(hotel="City Hotel"), 3) for h in df["hotel"].unique()} if "hotel" in df.columns else {}
+    fac = dict(rooms=rooms, month=mon, lead=lead, nights=nights, hotel_kind=hk, all_rooms={k: round(v, 3) for k, v in sorted(lv.items(), key=lambda kv: kv[1])}, source="hotel_bookings.csv, boosting model, one input changed at a time")
+    (ROOT / "models/price_factors.json").write_text(json.dumps(fac, indent=1))
+    out["factors"] = fac
+    ok = rooms["deluxe"]["factor"] > 1.0 and rooms["suite"]["factor"] >= rooms["deluxe"]["factor"]
+    print("room factors", rooms, "| order sensible:", ok, "| months", mon, flush=True)
+
+@safe("transport fares")
+def _():
+    """Re-fits the plane and train fare curves from every row in *transport*.csv (mode, from_city, to_city, price_pkr). With few rows the fit is
+    pulled strongly toward the built-in curve, so 4 rows cannot make a wild curve; with hundreds of rows the data wins."""
+    import sys; sys.path.insert(0, str(ROOT)); from backend import geo
+    idx = {}
+    for c in geo.cities():
+        k = c["name"].lower()
+        if k not in idx or c["pop"] > idx[k]["pop"]: idx[k] = c
+    frames = [pd.read_csv(p) for p in sorted(RAWD.glob("*.csv")) if "transport" in p.name.lower()]
+    if not frames: raise RuntimeError("no *transport*.csv in data/raw")
+    t = pd.concat(frames, ignore_index=True); t = t.dropna(subset=["mode", "from_city", "to_city", "price_pkr"]); rows = []
+    for r in t.itertuples():
+        a, b = idx.get(str(r.from_city).lower()), idx.get(str(r.to_city).lower())
+        if not (a and b): continue
+        mode = str(r.mode).lower(); km = geo.hav(a, b)
+        if mode == "train":
+            rr = geo.rail_route(a, b); km = rr["km"] if rr else km * 1.15
+        rows.append(dict(mode=mode, km=km, price=float(r.price_pkr), dom=a["country"] == b["country"]))
+    R = pd.DataFrame(rows); FARE_DOM, FARE_INTL, TRAIN_KM = (8000, 18), (35000, 17, 12, 2000), 6; K = 6
+    def shrink(fit, prior, n): w = n / (n + K); return w * fit + (1 - w) * prior
+    fd, fi, tk = list(FARE_DOM), list(FARE_INTL), TRAIN_KM; used = {}
+    for name, sel in (("dom", (R["mode"] == "plane") & R["dom"]), ("intl", (R["mode"] == "plane") & ~R["dom"])):
+        s = R[sel] if len(R) else R
+        if len(s) >= 3:
+            b, a = np.polyfit(s["km"], s["price"], 1); b, a = max(b, 1.0), max(a, 0.0); tgt = fd if name == "dom" else fi
+            tgt[0] = round(shrink(a, tgt[0], len(s))); tgt[1] = round(shrink(b, tgt[1], len(s)), 2)
+        used[name] = len(s)
+    s = R[R["mode"] == "train"] if len(R) else R
+    if len(s) >= 3: tk = round(shrink(float((s["price"] / s["km"]).median()), tk, len(s)), 2)
+    used["train"] = len(s)
+    def pred(r):
+        if r.mode == "plane":
+            if r.dom: return fd[0] + fd[1] * r.km
+            return fi[0] + fi[1] * min(r.km, fi[3]) + fi[2] * max(r.km - fi[3], 0)
+        return tk * r.km if r.mode == "train" else np.nan
+    chk = [dict(mode=r.mode, km=round(r.km), listed=r.price, fitted=round(pred(r))) for r in R.itertuples() if not np.isnan(pred(r))]
+    mape = float(np.mean([abs(c["fitted"] - c["listed"]) / c["listed"] for c in chk])) if chk else None
+    fit = dict(plane_dom=fd, plane_intl=fi, train_per_km=tk, car_per_km=30, rows_used=used, mape=mape, check=chk[:40])
+    (ROOT / "models/transport_fit.json").write_text(json.dumps(fit, indent=1)); out["transport"] = fit
+    print("transport fit", {k: v for k, v in fit.items() if k != "check"}, flush=True)
+
 (ROOT / "models/metrics.json").write_text(json.dumps(out, default=float))
 print("best price model:", best)
 for r in out["regression"]: print(r)

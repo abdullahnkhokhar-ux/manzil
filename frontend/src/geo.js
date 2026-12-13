@@ -1,36 +1,33 @@
-export const CITIES = [
- ["Islamabad","Pakistan",33.68,73.05],["Rawalpindi","Pakistan",33.6,73.04],["Lahore","Pakistan",31.52,74.36],
- ["Karachi","Pakistan",24.86,67.01],["Peshawar","Pakistan",34.01,71.52],["Quetta","Pakistan",30.18,66.99],
- ["Multan","Pakistan",30.2,71.47],["Skardu","Pakistan",35.3,75.63],["Hunza","Pakistan",36.32,74.65],
- ["Dubai","UAE",25.2,55.27],["Istanbul","Turkey",41.01,28.98],["London","United Kingdom",51.51,-0.13],
- ["Paris","France",48.86,2.35],["New York","USA",40.71,-74.0],["Toronto","Canada",43.65,-79.38],
- ["Delhi","India",28.61,77.21],["Kuala Lumpur","Malaysia",3.14,101.69],["Bangkok","Thailand",13.75,100.5],
- ["Tokyo","Japan",35.68,139.69],["Sydney","Australia",-33.87,151.21],["Cairo","Egypt",30.04,31.24],
- ["Riyadh","Saudi Arabia",24.71,46.68],["Baku","Azerbaijan",40.41,49.87],["Tashkent","Uzbekistan",41.3,69.24],
-].map(([name,country,lat,lng])=>({name,country,lat,lng,id:name}));
+import { API } from "./config.js";
 
-// Main Pakistan rail line, north to south (extend with OpenStreetMap data later)
-export const RAIL = ["Peshawar","Rawalpindi","Lahore","Multan","Karachi"];
-const RAIL_STATIONS = { Islamabad:"Rawalpindi" };
-
+// Great-circle distance in km between two {lat, lng} points
 export const dist = (a,b)=>{const R=6371,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r;
  const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
-export const nearest = (lat,lng)=>CITIES.reduce((m,c)=>dist({lat,lng},c)<dist({lat,lng},m)?c:m,CITIES[0]);
+
+// Real cities only. Areas (district averages from the tourist files) are never used to say where the user is.
+export const isCity = d => d.kind !== "area";
+export const nearestCity = (q, dests) => {
+  let best = null, bk = Infinity;
+  for (const d of dests) { if (!isCity(d)) continue; const k = dist(q, d); if (k < bk) { bk = k; best = d; } }
+  return best && { city: best, km: bk };
+};
 
 const lerp=(a,b,n,alt)=>Array.from({length:n+1},(_,i)=>{const t=i/n;
  return [a.lat+(b.lat-a.lat)*t, a.lng+(b.lng-a.lng)*t, alt?alt*Math.sin(Math.PI*t):0.002];});
 
 export async function buildRoute(mode,from,to){
  if(mode==="plane"){
-  const km=dist(from,to); return {ok:true,pts:lerp(from,to,80,Math.min(0.5,km/9000+0.05)),km,hours:km/800+0.5};
+  const km=dist(from,to); return {ok:true,pts:lerp(from,to,80,Math.min(0.5,km/9000+0.05)),km,hours:km/800+0.75};
  }
  if(mode==="train"){
-  const f=RAIL.indexOf(RAIL_STATIONS[from.name]||from.name), t=RAIL.indexOf(RAIL_STATIONS[to.name]||to.name);
-  if(f<0||t<0) return {ok:false,why:"No train line in the data for this trip. Only main Pakistan lines are included so far."};
-  const names=f<=t?RAIL.slice(f,t+1):RAIL.slice(t,f+1).reverse();
-  const st=names.map(n=>CITIES.find(c=>c.name===n)); let pts=[],km=0;
-  for(let i=0;i<st.length-1;i++){pts=pts.concat(lerp(st[i],st[i+1],25));km+=dist(st[i],st[i+1]);}
-  return {ok:true,pts,km:km*1.15,hours:km/55+0.5,stops:names};
+  // The rail network lives in the backend (backend/geo.py), so the drawn line and the price use the same stations and distance
+  try{
+   const q=new URLSearchParams({lat1:from.lat,lng1:from.lng,c1:from.country,lat2:to.lat,lng2:to.lng,c2:to.country});
+   const j=await (await fetch(`${API}/rail-route?${q}`)).json();
+   if(!j.ok) return {ok:false,why:"No train line in the data for this trip. Only the main Pakistan lines are included so far."};
+   let pts=[]; for(let i=0;i<j.pts.length-1;i++){const a={lat:j.pts[i][0],lng:j.pts[i][1]},b={lat:j.pts[i+1][0],lng:j.pts[i+1][1]}; pts=pts.concat(lerp(a,b,25));}
+   return {ok:true,pts,km:j.km,hours:j.hours,stops:j.stops};
+  }catch{return {ok:false,why:"Could not load the rail route. Is the backend running?"};}
  }
  try{
   const u=`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=simplified&geometries=geojson`;
